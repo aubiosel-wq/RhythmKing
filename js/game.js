@@ -127,6 +127,7 @@ const Game = {
 
     const delta = inputTime - match.time;
     const result = Math.abs(delta) <= this.PERFECT + 1e-9 ? 'perfect' : 'good';
+    match.pressDelta = delta;
     if (match.dur) {
       match.state = 'holding';
       match.pressRes = result;
@@ -148,6 +149,7 @@ const Game = {
     const inputTime = AudioEngine.outputTime(timestamp) - this.offset;
     this.expire(inputTime);
     const delta = inputTime - end;
+    note.releaseDelta = delta;
     const distance = Math.abs(delta);
     if (distance > this.GOOD + 1e-9) {
       this.miss(note, delta < 0 ? '太早松开' : '太晚松开', 'miss', true);

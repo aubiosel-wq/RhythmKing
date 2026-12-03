@@ -5,7 +5,8 @@ const AccompanimentLevels = {
   echo: 0.68, pong: 0.66, march: 0.76, fill: 0.67, birds: 0.68,
   clappy: 0.66, spaceball: 0.72, crop: 0.74, shooter: 0.64, taptrial: 0.65,
   glee: 0.58, monk: 0.63, packing: 0.65, mahou: 0.72, showtime: 0.69,
-  ratrace: 0.62, dj: 0.76, ringside: 0.67, frisbee: 0.67, remix: 0.62
+  ratrace: 0.62, dj: 0.76, ringside: 0.67, frisbee: 0.67, remix: 0.62,
+  'rhythm-course': 0.46
 };
 
 const InstrumentWaves = {

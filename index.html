@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1b1621">
+  <meta name="theme-color" content="#191521">
   <title>节奏课堂 · 节奏之王</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/learning.css">
+  <link rel="stylesheet" href="css/learning.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -17,7 +17,7 @@
       </a>
       <nav class="header-links" aria-label="游戏入口">
         <a href="arcade.html?audio=1">音频校准</a>
-        <a class="arcade-link" href="arcade.html">关卡挑战</a>
+        <a class="arcade-link" href="arcade.html">经典关卡</a>
       </nav>
     </div>
   </header>
@@ -28,27 +28,29 @@
         <h2 id="course-heading">课程</h2>
         <span id="course-progress" class="course-progress"></span>
       </div>
+      <div id="track-list" class="track-list" role="group" aria-label="课程分类"></div>
       <nav id="course-list" class="course-list" aria-label="节奏课程"></nav>
     </aside>
 
-    <main id="lesson" class="lesson">
-      <section class="lesson-intro" aria-labelledby="lesson-title">
+    <main class="lesson">
+      <section id="lesson-intro" class="lesson-intro" aria-labelledby="lesson-title">
+        <img id="lesson-art" class="lesson-art" src="assets/stages/dj.webp" alt="">
         <div class="intro-content">
-          <p id="lesson-meter" class="meter-label"></p>
-          <h1 id="lesson-title"></h1>
+          <p class="meter-label"><span id="lesson-meter"></span><span id="lesson-venue"></span></p>
+          <h1 id="lesson-title" tabindex="-1"></h1>
           <p id="lesson-concept" class="lesson-concept"></p>
         </div>
       </section>
 
-      <section class="workbook" aria-label="节奏练习">
+      <section class="workbook" aria-label="节奏训练">
         <div class="workbook-top">
-          <div class="mode-buttons" aria-label="练习方式">
-            <button id="practice-tab" type="button" aria-pressed="true">跟拍练习</button>
-            <button id="quiz-tab" type="button" aria-pressed="false">听辨练习</button>
+          <div class="mode-buttons" role="group" aria-label="练习方式">
+            <button id="practice-tab" type="button" aria-pressed="true">看谱演奏</button>
+            <button id="quiz-tab" type="button" aria-pressed="false">听辨对照</button>
           </div>
           <div class="tempo">
-            <label for="tempo">速度</label>
-            <input id="tempo" type="range" min="44" max="108" step="1">
+            <label id="tempo-label" for="tempo">速度</label>
+            <input id="tempo" type="range" min="44" max="116" step="1">
             <output id="tempo-value" for="tempo"></output>
           </div>
         </div>
@@ -56,34 +58,45 @@
         <div id="practice-panel">
           <div class="score-paper">
             <div class="paper-header">
-              <h2>练习谱</h2>
+              <h2 id="pattern-name">练习谱</h2>
               <span id="beat-unit"></span>
             </div>
             <canvas id="rhythm-score" class="rhythm-score" role="img"></canvas>
             <p id="count-label" class="count-label"></p>
           </div>
-          <p id="lesson-focus" class="lesson-focus"></p>
+          <div class="focus-row">
+            <p id="lesson-focus"></p>
+            <a id="lesson-source" href="#" target="_blank" rel="noopener noreferrer" hidden>乐理参考</a>
+          </div>
+
           <div class="transport">
             <div class="transport-buttons">
-              <button id="demo" class="btn btn-secondary" type="button">听示范</button>
-              <button id="start-practice" class="btn btn-primary" type="button">开始跟拍</button>
-              <button id="stop-practice" class="btn btn-secondary" type="button" hidden>结束本轮</button>
+              <button id="demo" class="btn btn-secondary" type="button">听领奏</button>
+              <button id="stop-demo" class="btn btn-secondary" type="button" hidden>停止播放</button>
+              <button id="start-practice" class="btn btn-secondary" type="button">跟谱练习</button>
             </div>
-            <label class="guide"><input id="guide" type="checkbox" checked> 跟拍时播放提示音</label>
+            <label class="guide"><input id="guide" type="checkbox" checked> 演奏时保留提示音</label>
           </div>
-          <button id="tap-pad" class="tap-pad" type="button" aria-disabled="true">
-            <span class="tap-mark" aria-hidden="true"></span>
-            <span class="tap-text"><strong>打拍</strong><span id="tap-message">先听一小节，再敲四小节</span></span>
-            <kbd>空格</kbd>
-          </button>
+
+          <div class="show-card">
+            <div>
+              <h2>演出挑战</h2>
+              <p id="challenge-summary"></p>
+              <p id="challenge-best" class="challenge-best" hidden></p>
+            </div>
+            <button id="start-challenge" class="btn btn-primary" type="button">登台演出</button>
+          </div>
+
           <div id="practice-status" class="status" role="status"></div>
-          <section id="practice-result" class="result" aria-label="本轮成绩" hidden>
+          <section id="practice-result" class="result" aria-labelledby="result-title" hidden>
             <div class="result-top">
-              <h2>本轮成绩</h2>
+              <h2 id="result-title" tabindex="-1">本轮成绩</h2>
+              <span id="result-rank" class="result-rank" hidden></span>
               <span id="result-accuracy" class="accuracy"></span>
             </div>
             <p id="result-timing"></p>
             <div id="result-bars" class="result-bars"></div>
+            <p id="result-coach" class="result-coach"></p>
             <div class="transport-buttons">
               <button id="retry-practice" class="btn btn-secondary" type="button">再练一次</button>
               <button id="next-lesson" class="btn btn-primary" type="button">下一课</button>
@@ -92,14 +105,14 @@
         </div>
 
         <div id="quiz-panel" hidden>
-          <p class="quiz-intro">听过一小节预备拍，再听题目。选出听到的谱面。</p>
+          <p class="quiz-intro">听过预备拍后，选出听到的节奏型。可以重听题目。</p>
           <div id="quiz-options" class="quiz-options">
             <button type="button" class="quiz-choice" data-answer="0" disabled>
-              <span class="answer-label">A</span>
+              <span class="answer-label" id="quiz-label-a">A</span>
               <canvas id="quiz-score-a" class="rhythm-score" role="img"></canvas>
             </button>
             <button type="button" class="quiz-choice" data-answer="1" disabled>
-              <span class="answer-label">B</span>
+              <span class="answer-label" id="quiz-label-b">B</span>
               <canvas id="quiz-score-b" class="rhythm-score" role="img"></canvas>
             </button>
           </div>
@@ -114,12 +127,49 @@
     </main>
   </div>
 
-  <script src="js/audio.js"></script>
+  <dialog id="play-session" class="round-dialog" aria-labelledby="round-title">
+    <div class="round-toolbar">
+      <div class="round-heading">
+        <h2 id="round-title"></h2>
+        <p id="round-phase" role="status"></p>
+      </div>
+      <div class="round-hud" aria-label="演奏数据">
+        <span>连击 <strong id="round-combo">0</strong></span>
+        <span id="round-progress"></span>
+      </div>
+      <button id="stop-practice" class="btn btn-secondary" type="button">结束本轮</button>
+    </div>
+    <div class="arena">
+      <canvas id="lesson-stage" width="960" height="540" aria-hidden="true"></canvas>
+    </div>
+    <div id="round-notation" class="round-notation score-paper">
+      <canvas id="round-score" class="rhythm-score" role="img"></canvas>
+    </div>
+    <div class="hit-pads" id="hit-pads" role="group" aria-label="演奏触区">
+      <button id="tap-pad" class="hit-pad" type="button" data-pad="main" aria-disabled="true">
+        <span class="pad-icon" aria-hidden="true"></span>
+        <strong id="pad-main-label">演奏</strong>
+        <kbd>空格 / J</kbd>
+      </button>
+      <button id="alt-pad" class="hit-pad alt-pad" type="button" data-pad="alt" aria-disabled="true" hidden>
+        <span class="pad-icon" aria-hidden="true"></span>
+        <strong id="pad-alt-label"></strong>
+        <kbd>F / K</kbd>
+      </button>
+    </div>
+    <p id="round-help" class="round-help"></p>
+  </dialog>
+
+  <script src="js/audio.js?v=academy"></script>
   <script src="js/conductor.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js?v=academy"></script>
   <script src="js/settings.js?v=learning"></script>
-  <script src="js/rhythm-lessons.js?v=1"></script>
-  <script src="js/rhythm-score.js"></script>
-  <script src="js/learning.js?v=1.1"></script>
+  <script src="js/rhythm-lessons.js?v=2"></script>
+  <script src="js/rhythm-score.js?v=2"></script>
+  <script src="js/learning-stage.js"></script>
+  <script src="js/learning.js?v=2"></script>
 </body>
 </html>

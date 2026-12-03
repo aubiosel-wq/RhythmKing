@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const scripts = [
   'conductor', 'stage', 'animals', 'levels', 'levels2', 'levels3', 'levels4',
-  'levels5', 'levels6', 'levels7', 'game', 'settings', 'rhythm-lessons'
+  'levels5', 'levels6', 'levels7', 'game', 'settings', 'rhythm-lessons', 'learning-stage'
 ];
 
 function load(scripts, globals = {}) {
@@ -614,10 +614,11 @@ test('63 种关卡难度组合的场景可逐拍绘制并处理命中、失误�
 
 test('节奏课的两套题谱各占一个小节，休止和延音线只保留正确音头', () => {
   const { RhythmLessons, RhythmCourse } = harness();
-  assert.equal(RhythmLessons.length, 8);
+  const foundation = RhythmLessons.filter(lesson => !lesson.track);
+  assert.equal(foundation.length, 8);
   assert.equal(new Set(RhythmLessons.map(lesson => lesson.id)).size, RhythmLessons.length);
   const attacks = notes => notes.filter(note => !note.rest).map(note => note.tick);
-  for (const lesson of RhythmLessons) {
+  for (const lesson of foundation) {
     const examples = [0, 1].map(i => RhythmCourse.pattern(lesson, i));
     for (const notes of examples) {
       let ticks = 0;
@@ -635,7 +636,7 @@ test('节奏课的两套题谱各占一个小节，休止和延音线只保留�
 
 test('节奏课示范、三连音和六八拍的节拍器使用同一谱面排程', () => {
   const { Game, Conductor, RhythmCourse, RhythmLessons, clock, sounds } = harness();
-  for (const lesson of RhythmLessons) {
+  for (const lesson of RhythmLessons.filter(lesson => !lesson.track)) {
     for (const patternIndex of [0, 1]) {
       clock.time = 0;
       const level = RhythmCourse.session(lesson, lesson.bpm, { patternIndex });
@@ -657,7 +658,7 @@ test('节奏课示范、三连音和六八拍的节拍器使用同一谱面排�
 
 test('八课都能从示范进入四个跟拍小节，并复用校准后的时间戳判定', () => {
   const { Game, Conductor, RhythmCourse, RhythmLessons, clock, sounds } = harness();
-  for (const lesson of RhythmLessons) {
+  for (const lesson of RhythmLessons.filter(lesson => !lesson.track)) {
     clock.time = 0;
     let result;
     const level = RhythmCourse.session(lesson, lesson.bpm, { practice: true, guide: false });
@@ -677,6 +678,88 @@ test('八课都能从示范进入四个跟拍小节，并复用校准后的时�
     clock.time = Conductor.beatToTime(level.totalBeats) + 1.45;
     Game.update();
     assert.equal(result?.judges.perfect, expected.length * 4, lesson.id);
+    assert.equal(result?.whiffs, 0, lesson.id);
+  }
+});
+
+test('进阶谱面的时值、节奏重音和听辨选项符合各课的节奏型', () => {
+  const { RhythmCourse, RhythmLessons } = harness();
+  const advanced = RhythmLessons.filter(lesson => lesson.track);
+  const attacks = (id, index = 0) => {
+    const lesson = advanced.find(entry => entry.id === id);
+    const notes = RhythmCourse.pattern(lesson, index);
+    return Array.from(notes.filter(note => !note.rest), note => note.playedTick);
+  };
+  for (const lesson of advanced) {
+    for (const index of [0, 1]) {
+      const notes = RhythmCourse.pattern(lesson, index);
+      let tick = 0;
+      for (const note of notes) {
+        assert.equal(note.tick, tick, lesson.id);
+        assert.ok(note.playedTicks > 0, lesson.id);
+        tick += note.ticks;
+      }
+      assert.equal(tick, lesson.beats * (lesson.bars ?? 1) * RhythmCourse.units, lesson.id);
+    }
+  }
+  assert.deepEqual(attacks('swing'), [0, 8, 12, 20, 24, 32, 36, 44]);
+  assert.deepEqual(attacks('swing', 1), [0, 6, 12, 18, 24, 30, 36, 42]);
+  assert.deepEqual(attacks('son-clave'), [0, 18, 36, 60, 72]);
+  assert.deepEqual(attacks('son-clave', 1), [12, 24, 48, 66, 84]);
+  assert.deepEqual(attacks('hemiola'), [0, 12, 24, 32, 40]);
+  assert.deepEqual(attacks('three-against-two'), [0, 8, 16, 24, 32, 40]);
+  assert.deepEqual(attacks('sustained-syncopation'), [0, 6, 24, 30]);
+  const seven = advanced.find(lesson => lesson.id === 'seven');
+  const accents = i => Array.from(RhythmCourse.pattern(seven, i).filter(note => note.accent), note => note.tick);
+  assert.deepEqual(accents(0), [0, 12, 24]);
+  assert.deepEqual(accents(1), [0, 18, 30]);
+});
+
+test('进阶演出的音头、双键和松手口令对应同一条校准时间轴', () => {
+  const { Game, Conductor, RhythmCourse, RhythmLessons, clock, sounds } = harness();
+  for (const lesson of RhythmLessons.filter(entry => entry.track)) {
+    let result;
+    clock.time = 0;
+    const level = RhythmCourse.session(lesson, lesson.bpm, { challenge: true });
+    Game.start(level, stats => { result = stats; }, 'lesson', { offset: 95 });
+    sounds.length = 0;
+    for (let step = 0; step < level.totalBeats * 2; step++) level.scheduleStep(step);
+
+    for (const note of Game.chart.filter(note => note.key === 'main')) {
+      assert.ok(sounds.some(sound => sound.name === 'pluck' && sound.args[1] >= 1180 &&
+        Math.abs(sound.args[0] - note.time) < 1e-9), lesson.id);
+    }
+    const alternate = Game.chart.filter(note => note.key === 'alt');
+    if (lesson.part === 'accents') assert.equal(alternate.length, 16);
+    if (lesson.part === 'pulse') {
+      assert.equal(alternate.length, 16);
+      assert.equal(alternate.filter(note =>
+        Game.chart.some(other => other.key === 'main' && other.beat === note.beat)).length, 8);
+    }
+    for (const note of alternate) {
+      assert.ok(sounds.some(sound => sound.name === 'tone' && Math.abs(sound.args[0] - note.time) < 1e-9), lesson.id);
+    }
+    const holds = Game.chart.filter(note => note.dur);
+    if (lesson.sustain) assert.equal(holds.length, 8);
+    for (const note of holds) {
+      const release = Conductor.beatToTime(note.beat + note.dur);
+      assert.ok(sounds.some(sound => sound.name === 'releaseCue' && Math.abs(sound.args[0] - release) < 1e-9), lesson.id);
+    }
+
+    const inputs = Game.chart.flatMap(note => {
+      const source = note.key === 'alt' ? 'pointer:2' : 'pointer:1';
+      const press = { key: note.key, source, time: note.time + 0.095 };
+      return note.dur ? [press, { source, time: press.time + note.dur * Conductor.secPerBeat(), release: true }] : [press];
+    }).sort((a, b) => a.time - b.time || (a.key === 'alt' ? -1 : 1));
+    for (const input of inputs) {
+      clock.time = input.time;
+      Game.update();
+      if (input.release) Game.release(input.source, input.time);
+      else Game.press(input.key, input.source, input.time);
+    }
+    clock.time = Conductor.beatToTime(level.totalBeats) + 1.45;
+    Game.update();
+    assert.equal(result?.judges.perfect, Game.chart.length, lesson.id);
     assert.equal(result?.whiffs, 0, lesson.id);
   }
 });
