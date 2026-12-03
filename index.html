@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1621">
+  <title>节奏课堂 · 节奏之王</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/learning.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-wrap">
+      <a class="brand" href="index.html" aria-label="节奏之王节奏课堂">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>节奏课堂</span>
+      </a>
+      <nav class="header-links" aria-label="游戏入口">
+        <a href="arcade.html?audio=1">音频校准</a>
+        <a class="arcade-link" href="arcade.html">关卡挑战</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="learning-layout">
+    <aside class="course-panel" aria-labelledby="course-heading">
+      <div class="course-heading">
+        <h2 id="course-heading">课程</h2>
+        <span id="course-progress" class="course-progress"></span>
+      </div>
+      <nav id="course-list" class="course-list" aria-label="节奏课程"></nav>
+    </aside>
+
+    <main id="lesson" class="lesson">
+      <section class="lesson-intro" aria-labelledby="lesson-title">
+        <div class="intro-content">
+          <p id="lesson-meter" class="meter-label"></p>
+          <h1 id="lesson-title"></h1>
+          <p id="lesson-concept" class="lesson-concept"></p>
+        </div>
+      </section>
+
+      <section class="workbook" aria-label="节奏练习">
+        <div class="workbook-top">
+          <div class="mode-buttons" aria-label="练习方式">
+            <button id="practice-tab" type="button" aria-pressed="true">跟拍练习</button>
+            <button id="quiz-tab" type="button" aria-pressed="false">听辨练习</button>
+          </div>
+          <div class="tempo">
+            <label for="tempo">速度</label>
+            <input id="tempo" type="range" min="44" max="108" step="1">
+            <output id="tempo-value" for="tempo"></output>
+          </div>
+        </div>
+
+        <div id="practice-panel">
+          <div class="score-paper">
+            <div class="paper-header">
+              <h2>练习谱</h2>
+              <span id="beat-unit"></span>
+            </div>
+            <canvas id="rhythm-score" class="rhythm-score" role="img"></canvas>
+            <p id="count-label" class="count-label"></p>
+          </div>
+          <p id="lesson-focus" class="lesson-focus"></p>
+          <div class="transport">
+            <div class="transport-buttons">
+              <button id="demo" class="btn btn-secondary" type="button">听示范</button>
+              <button id="start-practice" class="btn btn-primary" type="button">开始跟拍</button>
+              <button id="stop-practice" class="btn btn-secondary" type="button" hidden>结束本轮</button>
+            </div>
+            <label class="guide"><input id="guide" type="checkbox" checked> 跟拍时播放提示音</label>
+          </div>
+          <button id="tap-pad" class="tap-pad" type="button" aria-disabled="true">
+            <span class="tap-mark" aria-hidden="true"></span>
+            <span class="tap-text"><strong>打拍</strong><span id="tap-message">先听一小节，再敲四小节</span></span>
+            <kbd>空格</kbd>
+          </button>
+          <div id="practice-status" class="status" role="status"></div>
+          <section id="practice-result" class="result" aria-label="本轮成绩" hidden>
+            <div class="result-top">
+              <h2>本轮成绩</h2>
+              <span id="result-accuracy" class="accuracy"></span>
+            </div>
+            <p id="result-timing"></p>
+            <div id="result-bars" class="result-bars"></div>
+            <div class="transport-buttons">
+              <button id="retry-practice" class="btn btn-secondary" type="button">再练一次</button>
+              <button id="next-lesson" class="btn btn-primary" type="button">下一课</button>
+            </div>
+          </section>
+        </div>
+
+        <div id="quiz-panel" hidden>
+          <p class="quiz-intro">听过一小节预备拍，再听题目。选出听到的谱面。</p>
+          <div id="quiz-options" class="quiz-options">
+            <button type="button" class="quiz-choice" data-answer="0" disabled>
+              <span class="answer-label">A</span>
+              <canvas id="quiz-score-a" class="rhythm-score" role="img"></canvas>
+            </button>
+            <button type="button" class="quiz-choice" data-answer="1" disabled>
+              <span class="answer-label">B</span>
+              <canvas id="quiz-score-b" class="rhythm-score" role="img"></canvas>
+            </button>
+          </div>
+          <div class="transport-buttons quiz-transport">
+            <button id="play-quiz" class="btn btn-primary" type="button">播放题目</button>
+            <button id="stop-quiz" class="btn btn-secondary" type="button" hidden>停止播放</button>
+            <button id="next-quiz" class="btn btn-secondary" type="button" hidden>下一题</button>
+          </div>
+          <div id="quiz-status" class="status" role="status"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/conductor.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
+  <script src="js/settings.js?v=learning"></script>
+  <script src="js/rhythm-lessons.js?v=1"></script>
+  <script src="js/rhythm-score.js"></script>
+  <script src="js/learning.js?v=1.1"></script>
+</body>
+</html>

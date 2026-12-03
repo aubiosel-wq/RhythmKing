@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18121b">
+  <title>节奏之王 · The King of Rhythm</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+<div id="app">
+  <img id="karate-background" src="assets/stage-dojo.webp" alt="" decoding="async" fetchpriority="low" hidden>
+  <main id="screen-title" class="screen title">
+    <div class="title-content">
+      <p class="kicker" lang="en">THE KING OF RHYTHM</p>
+      <h1>节奏之王</h1>
+      <p class="title-hint">听清口令，打在拍点上。</p>
+      <div class="actions">
+        <button id="btn-start" class="btn btn-primary">开始游戏 <span aria-hidden="true">→</span></button>
+        <button id="btn-settings-title" class="btn btn-quiet">音频设置</button>
+        <a class="btn btn-quiet" href="index.html">节奏课堂</a>
+      </div>
+      <p class="title-controls"><kbd>空格</kbd> / <kbd>点击</kbd> 击打<span aria-hidden="true">·</span> 建议佩戴耳机</p>
+    </div>
+  </main>
+
+  <section id="screen-select" class="screen menu" aria-labelledby="select-title" hidden>
+    <div class="library">
+      <header class="library-head">
+        <div>
+          <h2 id="select-title">选择关卡</h2>
+          <p id="level-progress" class="muted"></p>
+        </div>
+        <button id="btn-settings-select" class="btn btn-quiet">音频设置</button>
+      </header>
+      <div id="level-list"></div>
+    </div>
+  </section>
+
+  <section id="screen-diff" class="screen menu centered" aria-labelledby="diff-title" hidden>
+    <div class="sheet">
+      <p id="diff-index" class="kicker"></p>
+      <h2 id="diff-title">选择难度</h2>
+      <p id="diff-desc" class="muted"></p>
+      <div class="difficulty-options">
+        <button class="btn btn-diff" data-mode="easy"><span>简单</span><small>初见谱面</small><span class="mode-best"></span></button>
+        <button class="btn btn-diff" data-mode="normal"><span>普通</span><small>进阶节奏</small><span class="mode-best"></span></button>
+        <button class="btn btn-diff" data-mode="hard"><span>困难</span><small>随机编排</small><span class="mode-best"></span></button>
+      </div>
+      <button id="btn-diff-back" class="btn btn-quiet">← 返回选关</button>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen menu centered" aria-labelledby="settings-title" hidden>
+    <div class="sheet">
+      <h2 id="settings-title">音频设置</h2>
+      <div class="setting">
+        <label for="volume">总音量</label>
+        <output id="volume-value" for="volume"></output>
+        <input id="volume" type="range" min="0" max="100" step="1">
+      </div>
+      <div class="setting">
+        <label for="offset">判定补偿</label>
+        <output id="offset-value" for="offset"></output>
+        <input id="offset" type="range" step="1" aria-describedby="offset-hint">
+        <p id="offset-hint" class="muted">佩戴耳机或切换音频设备后，按听到的节拍重新校准。补偿会保存到本机。</p>
+      </div>
+      <div class="calibration">
+        <p id="calibration-status" class="muted" role="status">听完四拍预备后，跟随节拍点按，即可测量补偿。</p>
+        <div class="actions">
+          <button id="btn-calibrate" class="btn btn-quiet">开始校准</button>
+          <button id="btn-calibration-tap" class="btn btn-primary" hidden>打拍 <kbd>空格</kbd></button>
+        </div>
+      </div>
+      <button id="btn-settings-back" class="btn btn-quiet">← 返回</button>
+    </div>
+  </section>
+
+  <section id="play" aria-label="游戏" hidden>
+    <div class="play-layout">
+      <header class="play-header">
+        <div class="play-meta">
+          <span id="play-index" class="kicker"></span>
+          <strong id="play-title"></strong>
+          <span id="play-mode" class="muted"></span>
+        </div>
+        <div class="combo" aria-label="当前连击"><strong id="play-combo">0</strong><span>连击</span></div>
+        <button id="btn-pause" class="btn btn-quiet" aria-keyshortcuts="Escape">暂停</button>
+      </header>
+      <progress id="play-progress" max="1" value="0" aria-label="关卡进度"></progress>
+      <div class="play-surface">
+        <div id="playfield">
+          <canvas id="game-canvas" width="960" height="540" tabindex="0" aria-label="关卡画面"></canvas>
+          <div id="field-zones" aria-hidden="true" hidden>
+            <span data-game-key="alt"></span>
+            <span data-game-key="main"></span>
+          </div>
+        </div>
+        <div id="zone-left" class="touch-pad" aria-hidden="true" data-game-key="alt" hidden></div>
+        <div id="zone-right" class="touch-pad" aria-hidden="true" data-game-key="main" hidden></div>
+      </div>
+      <p id="hud-tip" class="play-tip"></p>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen centered pause" aria-labelledby="pause-title" hidden>
+    <div class="sheet">
+      <h2 id="pause-title">已暂停</h2>
+      <p id="pause-message" class="muted"></p>
+      <div class="actions">
+        <button id="btn-resume" class="btn btn-primary">继续游戏</button>
+        <button id="btn-restart" class="btn btn-quiet">重新开始</button>
+      </div>
+      <div class="actions pause-back">
+        <button id="btn-pause-back" class="btn btn-quiet">← 返回选关</button>
+        <button id="btn-rotate" class="btn btn-quiet">横屏显示</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-result" class="screen menu centered" aria-labelledby="result-title" hidden>
+    <div class="sheet result-sheet">
+      <div class="rank-card" aria-label="评级">
+        <div id="result-rank">S</div>
+        <p id="result-record" hidden>新纪录</p>
+      </div>
+      <div class="result-body">
+        <p id="result-mode" class="kicker"></p>
+        <h2 id="result-title"></h2>
+        <dl class="result-stats">
+          <div><dt>计分准确率</dt><dd id="result-accuracy"></dd></div>
+          <div><dt>命中率</dt><dd id="result-hits"></dd></div>
+          <div><dt>最大连击</dt><dd id="result-combo"></dd></div>
+          <div><dt>平均偏差</dt><dd id="result-timing"></dd></div>
+        </dl>
+        <p id="result-judges"></p>
+        <div class="actions">
+          <button id="btn-retry" class="btn btn-primary">再来一次</button>
+          <button id="btn-back" class="btn btn-quiet">返回选关</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p id="audio-error" role="alert" hidden></p>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/conductor.js?v=4"></script>
+<script src="js/stage.js"></script>
+<script src="js/animals.js?v=4.1"></script>
+<script src="js/levels.js?v=4"></script>
+<script src="js/levels2.js?v=4.1"></script>
+<script src="js/levels3.js?v=4"></script>
+<script src="js/levels4.js?v=4.1"></script>
+<script src="js/levels5.js?v=4.1"></script>
+<script src="js/levels6.js?v=4.1"></script>
+<script src="js/levels7.js"></script>
+<script src="js/game.js?v=4"></script>
+<script src="js/settings.js?v=learning"></script>
+<script src="js/main.js?v=learning"></script>
+</body>
+</html>
